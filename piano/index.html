@@ -217,11 +217,11 @@
           </div>
           <div class="sheet-body">
             <fieldset>
-              <legend>Sound</legend>
-              <label><input type="radio" name="inst" value="piano" /> Piano</label>
-              <label><input type="radio" name="inst" value="epiano" /> Electric piano</label>
-              <label><input type="radio" name="inst" value="organ" /> Organ</label>
-              <label><input type="radio" name="inst" value="pure" /> Pure tone</label>
+              <legend>Ring after letting go</legend>
+              <label><input type="radio" name="ring" value="short" /> Short</label>
+              <label><input type="radio" name="ring" value="medium" /> Medium</label>
+              <label><input type="radio" name="ring" value="long" /> Long</label>
+              <label><input type="checkbox" id="reverb" /> Reverb</label>
             </fieldset>
             <fieldset>
               <legend>Key labels</legend>
@@ -230,6 +230,7 @@
               <label><input type="checkbox" id="lab-black" /> Black keys (C♯…)</label>
             </fieldset>
           </div>
+          <p class="credit" id="latency"></p>
           <p class="credit">Piano sound: Salamander Grand Piano, recorded by Alexander Holm, licensed
             CC BY 3.0 (creativecommons.org/licenses/by/3.0).</p>
         </div>
@@ -247,12 +248,11 @@
       const HAS_SHARP = [true, true, false, true, true, true, false];
       const MIN_W = 5, MAX_W = 56; // A0 .. C8
       const MIN_KEYS = 7; // one octave of white keys
-      const DEFAULTS = { lo: 17, hi: 31, inst: "piano", labC: true, labWhite: false, labBlack: false }; // F2 .. F4
+      const DEFAULTS = { lo: 17, hi: 31, ring: "medium", reverb: true, labC: true, labWhite: false, labBlack: false }; // F2 .. F4
       const SHARP_NAMES = ["C♯", "D♯", "", "F♯", "G♯", "A♯"];
 
       const whiteName = (w) => LETTERS[w % 7] + Math.floor(w / 7);
       const whiteMidi = (w) => 12 * (Math.floor(w / 7) + 1) + SEMI[w % 7];
-      const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
       /* ---------- settings (per browser) ---------- */
       let S = { ...DEFAULTS };
@@ -265,7 +265,8 @@
         S.hi = Math.max(S.lo + MIN_KEYS - 1, Math.min(S.hi | 0, MAX_W));
       }
       if ("labels" in S) { S.labWhite = !!S.labels; delete S.labels; } // older saved setting
-      if (!["piano", "epiano", "organ", "pure"].includes(S.inst)) S.inst = "piano";
+      delete S.inst; // older versions had other sounds
+      if (!["short", "medium", "long"].includes(S.ring)) S.ring = "medium";
       clampRange();
       function save() {
         try { localStorage.setItem("piano", JSON.stringify(S)); } catch (e) {}
@@ -333,7 +334,8 @@
         document.getElementById("more").disabled = S.lo <= MIN_W && S.hi >= MAX_W;
         document.getElementById("left").disabled = S.lo <= MIN_W;
         document.getElementById("right").disabled = S.hi >= MAX_W;
-        document.querySelectorAll('input[name="inst"]').forEach((r) => { r.checked = r.value === S.inst; });
+        document.querySelectorAll('input[name="ring"]').forEach((r) => { r.checked = r.value === S.ring; });
+        document.getElementById("reverb").checked = S.reverb;
         document.getElementById("lab-c").checked = S.labC;
         document.getElementById("lab-white").checked = S.labWhite;
         document.getElementById("lab-black").checked = S.labBlack;
@@ -357,8 +359,11 @@
         change(() => { if (S.lo > MIN_W) { S.lo--; S.hi--; } });
       document.getElementById("right").onclick = () =>
         change(() => { if (S.hi < MAX_W) { S.lo++; S.hi++; } });
-      document.querySelectorAll('input[name="inst"]').forEach((r) =>
-        r.addEventListener("change", () => change(() => { S.inst = r.value; })),
+      document.querySelectorAll('input[name="ring"]').forEach((r) =>
+        r.addEventListener("change", () => change(() => { S.ring = r.value; })),
+      );
+      document.getElementById("reverb").addEventListener("change", (e) =>
+        change(() => { S.reverb = e.target.checked; setReverb(); }),
       );
       [["lab-c", "labC"], ["lab-white", "labWhite"], ["lab-black", "labBlack"]].forEach(([id, key]) =>
         document.getElementById(id).addEventListener("change", (e) => change(() => { S[key] = e.target.checked; })),
@@ -371,7 +376,13 @@
         settings.hidden = !open;
         cog.setAttribute("aria-expanded", String(open));
         cog.classList.toggle("on", open);
-        if (open) releaseAll();
+        if (open) {
+          releaseAll();
+          const ms = Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000);
+          document.getElementById("latency").textContent = ms
+            ? `Audio delay reported by this phone: about ${ms} ms. Bluetooth headphones or speakers usually add more on top.`
+            : "";
+        }
       }
       cog.onclick = () => openSettings(settings.hidden);
       document.getElementById("close").onclick = () => openSettings(false);
@@ -397,6 +408,31 @@
         clip.curve = c;
       }
       master.connect(clip).connect(ctx.destination);
+
+      // Reverb: a room-like impulse response made from decaying, slightly
+      // darkened noise, fed from every note in parallel with the dry sound, so
+      // it adds ring without delaying the start of the note.
+      const reverbIn = ctx.createGain();
+      const convolver = ctx.createConvolver();
+      {
+        const len = Math.floor(ctx.sampleRate * 2.4);
+        const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = ir.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < len; i++) {
+            const tt = i / ctx.sampleRate;
+            lp += 0.35 * ((Math.random() * 2 - 1) - lp); // one-pole low-pass: warmer tail
+            d[i] = lp * Math.exp(-tt * 2.6) * (tt < 0.012 ? tt / 0.012 : 1);
+          }
+        }
+        convolver.buffer = ir;
+      }
+      const reverbOut = ctx.createGain();
+      reverbOut.gain.value = 0.9;
+      reverbIn.connect(convolver).connect(reverbOut).connect(master);
+      function setReverb() { reverbIn.gain.value = S.reverb ? 0.35 : 0; }
+      setReverb();
 
       // Browsers start audio suspended until a touch. Resume and play one silent
       // sample on the first touch anywhere, so the first note is not delayed.
@@ -438,96 +474,46 @@
         samplesReady = true;
       }
 
-      function osc(f, type, dest, t) {
-        const o = ctx.createOscillator();
-        o.type = type;
-        o.frequency.value = f;
-        o.connect(dest);
-        o.start(t);
-        return o;
-      }
 
-      // Each instrument returns a voice: { out: GainNode, srcs: [nodes to stop], rel: seconds }
-      const INSTRUMENTS = {
-        piano(midi, t) {
-          const out = ctx.createGain();
-          let best = SAMPLE_MIDI[0];
-          for (const m of SAMPLE_MIDI) if (Math.abs(m - midi) < Math.abs(best - midi)) best = m;
-          const s = samples.get(best);
-          if (!s) return { out, srcs: [], rel: 0.05 }; // still loading
-          const src = ctx.createBufferSource();
-          src.buffer = s.buf;
-          src.playbackRate.value = Math.pow(2, (midi - best) / 12);
-          out.gain.value = 2;
-          src.connect(out);
-          src.start(t, s.offset);
-          return { out, srcs: [src], rel: 0.07 };
-        },
-
-        // FM electric piano: a sine carrier, a sine modulator whose depth dies
-        // away fast (the bell-like "tine" attack), and a slow overall decay.
-        epiano(midi, t) {
-          const f = freq(midi);
-          const out = ctx.createGain();
-          const decay = Math.max(0.6, Math.min(3, 1.8 * Math.pow(261.6 / f, 0.5)));
-          out.gain.setValueAtTime(0, t);
-          out.gain.linearRampToValueAtTime(0.5, t + 0.004);
-          out.gain.setTargetAtTime(0, t + 0.004, decay);
-          const car = osc(f, "sine", out, t);
-          const modGain = ctx.createGain();
-          modGain.gain.setValueAtTime(f * 2.2, t);
-          modGain.gain.setTargetAtTime(f * 0.25, t, 0.12);
-          modGain.connect(car.frequency);
-          const mod = osc(f, "sine", modGain, t);
-          // a quieter 14x "tine" partial for the metallic click
-          const tg = ctx.createGain();
-          tg.gain.setValueAtTime(f < 2000 ? 0.06 : 0, t);
-          tg.gain.setTargetAtTime(0, t, 0.03);
-          tg.connect(out);
-          const tine = osc(Math.min(f * 14, 16000), "sine", tg, t);
-          return { out, srcs: [car, mod, tine], rel: 0.08 };
-        },
-
-        pure(midi, t) {
-          const out = ctx.createGain();
-          out.gain.setValueAtTime(0, t);
-          out.gain.linearRampToValueAtTime(0.5, t + 0.01);
-          return { out, srcs: [osc(freq(midi), "sine", out, t)], rel: 0.05 };
-        },
-
-        organ(midi, t) {
-          const f = freq(midi);
-          const out = ctx.createGain();
-          out.gain.setValueAtTime(0, t);
-          out.gain.linearRampToValueAtTime(0.3, t + 0.012);
-          const srcs = [];
-          [[1, 1], [2, 0.6], [3, 0.35], [4, 0.25], [6, 0.12], [8, 0.08]].forEach(([h, a]) => {
-            if (f * h > 10000) return;
-            const g = ctx.createGain();
-            g.gain.value = a;
-            g.connect(out);
-            srcs.push(osc(f * h, "sine", g, t));
-          });
-          return { out, srcs, rel: 0.03 };
-        },
+      /* How long a note keeps ringing: it always sounds for at least `hold`
+         seconds, even for a quick tap, then fades with time constant `tau`. */
+      const RING = {
+        short: { hold: 0.2, tau: 0.12 },
+        medium: { hold: 0.45, tau: 0.35 },
+        long: { hold: 0.7, tau: 0.9 },
       };
+      const NOTE_GAIN = 2;
 
       function noteOn(midi) {
         unlock();
         const t = ctx.currentTime;
-        const v = (INSTRUMENTS[S.inst] || INSTRUMENTS.piano)(midi, t);
-        v.out.connect(master);
-        return v;
+        const out = ctx.createGain();
+        let best = SAMPLE_MIDI[0];
+        for (const m of SAMPLE_MIDI) if (Math.abs(m - midi) < Math.abs(best - midi)) best = m;
+        const s = samples.get(best);
+        if (!s) return null; // still loading
+        const src = ctx.createBufferSource();
+        src.buffer = s.buf;
+        src.playbackRate.value = Math.pow(2, (midi - best) / 12);
+        out.gain.value = NOTE_GAIN;
+        src.connect(out);
+        out.connect(master);
+        out.connect(reverbIn);
+        src.start(t, s.offset);
+        return { out, src, start: t };
       }
-      // Release: fade like a damper coming down, then stop and disconnect.
+      // Release: keep sounding until the minimum ring time has passed, then
+      // fade like a damper coming down, then stop and disconnect.
       function noteOff(v) {
         if (!v) return;
-        const t = ctx.currentTime;
-        v.out.gain.cancelScheduledValues(t);
-        v.out.gain.setValueAtTime(v.out.gain.value, t);
-        v.out.gain.setTargetAtTime(0, t, v.rel);
-        v.srcs.forEach((s) => { try { s.stop(t + v.rel * 8); } catch (e) {} });
-        setTimeout(() => v.out.disconnect(), (v.rel * 8 + 0.2) * 1000);
+        const { hold, tau } = RING[S.ring] || RING.medium;
+        const t0 = Math.max(ctx.currentTime, v.start + hold);
+        v.out.gain.cancelScheduledValues(ctx.currentTime);
+        v.out.gain.setValueAtTime(NOTE_GAIN, t0);
+        v.out.gain.setTargetAtTime(0, t0, tau);
+        const end = t0 + tau * 7;
+        try { v.src.stop(end); } catch (e) {}
+        setTimeout(() => v.out.disconnect(), (end - ctx.currentTime + 0.2) * 1000);
       }
 
       /* ---------- touch ----------

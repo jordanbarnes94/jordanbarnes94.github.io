@@ -3,7 +3,7 @@
    touches the rest of the site. The shell is the HTML page, its icons and
    the piano samples. Bump CACHE to push
    a new version to devices that have the old one cached. */
-const CACHE = 'piano-v2';
+const CACHE = 'piano-v3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
