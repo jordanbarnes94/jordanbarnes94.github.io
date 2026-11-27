@@ -1,0 +1,7 @@
+Piano samples: Salamander Grand Piano (V3), a Yamaha C5 recorded by Alexander Holm.
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+Original: https://github.com/sfzinstruments/SalamanderGrandPiano
+
+These are the MP3 versions (one sample every 3 semitones, A0 to C8) published with Tone.js at
+https://tonejs.github.io/audio/salamander/

@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Piano</title>
+    <meta name="description" content="A big-key piano for your phone. Always landscape. Works offline." />
+    <meta name="theme-color" content="#111827" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Piano" />
+    <style>
+      :root {
+        --bar: #111827;
+        --bar-fg: #e5e7eb;
+        --btn: #1f2937;
+        --btn-down: #374151;
+        --accent: #60a5fa;
+        --white: #fbfbf8;
+        --white-down: #bfdbfe;
+        --black: #18181b;
+        --black-down: #2563eb;
+        --bar-h: 48px;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bar);
+        color: var(--bar-fg);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: none;
+        overscroll-behavior: none;
+      }
+      /* #app is the landscape "screen". In portrait, layout() rotates it 90° so
+         it still fills the phone sideways. */
+      #app {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        transform-origin: 0 0;
+      }
+      #bar {
+        height: var(--bar-h);
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
+        background: var(--bar);
+      }
+      .grp { display: flex; gap: 4px; }
+      button, select {
+        font: inherit;
+        color: var(--bar-fg);
+        background: var(--btn);
+        border: 1px solid #374151;
+        border-radius: 8px;
+        height: 38px;
+      }
+      button {
+        min-width: 46px;
+        padding: 0 10px;
+        font-size: 20px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      button:active { background: var(--btn-down); }
+      button:disabled { opacity: 0.35; }
+      button.on { border-color: var(--accent); color: var(--accent); }
+      button.small { font-size: 15px; font-weight: 600; }
+      select { padding: 0 8px; font-size: 15px; }
+      #range {
+        min-width: 72px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
+      .spacer { flex: 1; }
+      #keys {
+        position: relative;
+        flex: 1;
+        background: #000;
+        touch-action: none;
+      }
+      .key { position: absolute; top: 0; touch-action: none; }
+      .white {
+        height: 100%;
+        background: linear-gradient(#f3f3ee, var(--white) 12%);
+        border-left: 1px solid #a8a8a0;
+        border-bottom: 1px solid #a8a8a0;
+        border-radius: 0 0 6px 6px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 10px;
+        color: #6b7280;
+        font-size: 15px;
+      }
+      .white.c { color: #111827; font-weight: 700; }
+      .white.down { background: var(--white-down); }
+      .black {
+        height: 60%;
+        z-index: 2;
+        background: linear-gradient(#3f3f46, var(--black) 8%);
+        border: 1px solid #000;
+        border-top: 0;
+        border-radius: 0 0 5px 5px;
+        box-shadow: inset 0 -6px 0 #3f3f46;
+      }
+      .black.down { background: var(--black-down); box-shadow: inset 0 -3px 0 #1d4ed8; }
+      .black {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 12px;
+        color: #d4d4d8;
+        font-size: 12px;
+      }
+      #settings {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        background: rgba(0, 0, 0, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+      }
+      #settings[hidden] { display: none; }
+      #sheet {
+        background: var(--bar);
+        border: 1px solid #374151;
+        border-radius: 12px;
+        width: min(560px, 100%);
+        max-height: 100%;
+        overflow: auto;
+        padding: 12px 16px 14px;
+        touch-action: pan-y;
+      }
+      .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+      .sheet-head h2 { margin: 0; font-size: 18px; }
+      .sheet-body { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+      fieldset {
+        flex: 1 1 200px;
+        border: 1px solid #374151;
+        border-radius: 8px;
+        margin: 0;
+        padding: 6px 12px 10px;
+        display: flex;
+        flex-direction: column;
+      }
+      legend { padding: 0 4px; color: #9ca3af; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+      fieldset label { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 16px; }
+      fieldset input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
+      .credit { margin: 10px 0 0; color: #9ca3af; font-size: 12px; line-height: 1.4; }
+      #hint {
+        position: absolute;
+        left: 50%;
+        top: 40%;
+        transform: translate(-50%, -50%);
+        background: rgba(17, 24, 39, 0.85);
+        color: #fff;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 15px;
+        pointer-events: none;
+        z-index: 5;
+        max-width: 80%;
+        text-align: center;
+        transition: opacity 0.4s;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="bar">
+        <div class="grp">
+          <button id="less" aria-label="Fewer keys">−</button>
+          <button id="more" aria-label="More keys">+</button>
+        </div>
+        <div class="grp">
+          <button id="left" aria-label="Shift down one key">◀</button>
+          <button id="right" aria-label="Shift up one key">▶</button>
+        </div>
+        <div id="range" aria-live="polite"></div>
+        <div class="spacer"></div>
+        <button id="fs" aria-label="Full screen">⛶</button>
+        <button id="cog" aria-label="Settings" aria-expanded="false">⚙</button>
+      </div>
+      <div id="keys">
+        <div id="hint">Loading piano sounds…</div>
+      </div>
+      <div id="settings" hidden>
+        <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <div class="sheet-head">
+            <h2 id="settings-title">Settings</h2>
+            <button id="close" aria-label="Close settings">✕</button>
+          </div>
+          <div class="sheet-body">
+            <fieldset>
+              <legend>Sound</legend>
+              <label><input type="radio" name="inst" value="piano" /> Piano</label>
+              <label><input type="radio" name="inst" value="epiano" /> Electric piano</label>
+              <label><input type="radio" name="inst" value="organ" /> Organ</label>
+              <label><input type="radio" name="inst" value="pure" /> Pure tone</label>
+            </fieldset>
+            <fieldset>
+              <legend>Key labels</legend>
+              <label><input type="checkbox" id="lab-c" /> C keys (C2, C3, C4…)</label>
+              <label><input type="checkbox" id="lab-white" /> Other white keys</label>
+              <label><input type="checkbox" id="lab-black" /> Black keys (C♯…)</label>
+            </fieldset>
+          </div>
+          <p class="credit">Piano sound: Salamander Grand Piano, recorded by Alexander Holm, licensed
+            CC BY 3.0 (creativecommons.org/licenses/by/3.0).</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ---------- notes ----------
+         White keys are counted by a "white index": octave * 7 + letter (C=0 … B=6).
+         So F2 = 17, F4 = 31, A0 = 5 (lowest piano key), C8 = 56 (highest). */
+      const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+      const SEMI = [0, 2, 4, 5, 7, 9, 11];
+      const HAS_SHARP = [true, true, false, true, true, true, false];
+      const MIN_W = 5, MAX_W = 56; // A0 .. C8
+      const MIN_KEYS = 7; // one octave of white keys
+      const DEFAULTS = { lo: 17, hi: 31, inst: "piano", labC: true, labWhite: false, labBlack: false }; // F2 .. F4
+      const SHARP_NAMES = ["C♯", "D♯", "", "F♯", "G♯", "A♯"];
+
+      const whiteName = (w) => LETTERS[w % 7] + Math.floor(w / 7);
+      const whiteMidi = (w) => 12 * (Math.floor(w / 7) + 1) + SEMI[w % 7];
+      const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+      /* ---------- settings (per browser) ---------- */
+      let S = { ...DEFAULTS };
+      try {
+        const saved = JSON.parse(localStorage.getItem("piano") || "null");
+        if (saved && typeof saved === "object") S = { ...DEFAULTS, ...saved };
+      } catch (e) {}
+      function clampRange() {
+        S.lo = Math.max(MIN_W, Math.min(S.lo | 0, MAX_W - MIN_KEYS + 1));
+        S.hi = Math.max(S.lo + MIN_KEYS - 1, Math.min(S.hi | 0, MAX_W));
+      }
+      if ("labels" in S) { S.labWhite = !!S.labels; delete S.labels; } // older saved setting
+      if (!["piano", "epiano", "organ", "pure"].includes(S.inst)) S.inst = "piano";
+      clampRange();
+      function save() {
+        try { localStorage.setItem("piano", JSON.stringify(S)); } catch (e) {}
+      }
+
+      /* ---------- landscape ----------
+         Installed app: the manifest asks Android for landscape. Full screen
+         button: also tries screen.orientation.lock. Anything else (a bookmark,
+         auto-rotate off): when the screen is portrait, rotate #app 90° so the
+         keyboard runs along the long side and you just turn the phone. */
+      const app = document.getElementById("app");
+      function layout() {
+        const W = window.innerWidth, H = window.innerHeight;
+        if (H > W) {
+          app.style.width = H + "px";
+          app.style.height = W + "px";
+          app.style.transform = `translate(${W}px, 0) rotate(90deg)`;
+        } else {
+          app.style.width = W + "px";
+          app.style.height = H + "px";
+          app.style.transform = "";
+        }
+      }
+      window.addEventListener("resize", layout);
+      window.addEventListener("orientationchange", () => setTimeout(layout, 100));
+      layout();
+
+      /* ---------- keyboard ---------- */
+      const keysEl = document.getElementById("keys");
+      const hint = document.getElementById("hint");
+
+      function render() {
+        releaseAll();
+        keysEl.querySelectorAll(".key").forEach((k) => k.remove());
+        const n = S.hi - S.lo + 1;
+        const ww = 100 / n;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < n; i++) {
+          const w = S.lo + i;
+          const k = document.createElement("div");
+          const isC = w % 7 === 0;
+          k.className = "key white" + (isC ? " c" : "");
+          k.style.left = i * ww + "%";
+          k.style.width = ww + "%";
+          k.dataset.midi = whiteMidi(w);
+          if (isC && S.labC) k.textContent = whiteName(w);
+          else if (isC && S.labWhite) k.textContent = "C";
+          else if (!isC && S.labWhite) k.textContent = LETTERS[w % 7];
+          frag.appendChild(k);
+          // black key between this white key and the next one
+          if (i < n - 1 && HAS_SHARP[w % 7]) {
+            const b = document.createElement("div");
+            const bw = ww * 0.6;
+            b.className = "key black";
+            b.style.left = (i + 1) * ww - bw / 2 + "%";
+            b.style.width = bw + "%";
+            b.dataset.midi = whiteMidi(w) + 1;
+            if (S.labBlack) b.textContent = SHARP_NAMES[w % 7];
+            frag.appendChild(b);
+          }
+        }
+        keysEl.appendChild(frag);
+        document.getElementById("range").textContent = whiteName(S.lo) + "–" + whiteName(S.hi);
+        document.getElementById("less").disabled = n <= MIN_KEYS;
+        document.getElementById("more").disabled = S.lo <= MIN_W && S.hi >= MAX_W;
+        document.getElementById("left").disabled = S.lo <= MIN_W;
+        document.getElementById("right").disabled = S.hi >= MAX_W;
+        document.querySelectorAll('input[name="inst"]').forEach((r) => { r.checked = r.value === S.inst; });
+        document.getElementById("lab-c").checked = S.labC;
+        document.getElementById("lab-white").checked = S.labWhite;
+        document.getElementById("lab-black").checked = S.labBlack;
+      }
+
+      function change(fn) {
+        fn();
+        clampRange();
+        save();
+        render();
+      }
+      // + / − add or remove one white key on the right. At C8, + grows to the left instead.
+      document.getElementById("more").onclick = () =>
+        change(() => {
+          if (S.hi < MAX_W) S.hi++;
+          else if (S.lo > MIN_W) S.lo--;
+        });
+      document.getElementById("less").onclick = () =>
+        change(() => { if (S.hi - S.lo + 1 > MIN_KEYS) S.hi--; });
+      document.getElementById("left").onclick = () =>
+        change(() => { if (S.lo > MIN_W) { S.lo--; S.hi--; } });
+      document.getElementById("right").onclick = () =>
+        change(() => { if (S.hi < MAX_W) { S.lo++; S.hi++; } });
+      document.querySelectorAll('input[name="inst"]').forEach((r) =>
+        r.addEventListener("change", () => change(() => { S.inst = r.value; })),
+      );
+      [["lab-c", "labC"], ["lab-white", "labWhite"], ["lab-black", "labBlack"]].forEach(([id, key]) =>
+        document.getElementById(id).addEventListener("change", (e) => change(() => { S[key] = e.target.checked; })),
+      );
+
+      /* ---------- settings panel ---------- */
+      const settings = document.getElementById("settings");
+      const cog = document.getElementById("cog");
+      function openSettings(open) {
+        settings.hidden = !open;
+        cog.setAttribute("aria-expanded", String(open));
+        cog.classList.toggle("on", open);
+        if (open) releaseAll();
+      }
+      cog.onclick = () => openSettings(settings.hidden);
+      document.getElementById("close").onclick = () => openSettings(false);
+      settings.addEventListener("click", (e) => { if (e.target === settings) openSettings(false); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") openSettings(false); });
+
+      /* ---------- audio ----------
+         One AudioContext, made at load. Its output goes master gain -> soft clip
+         -> speakers. No compressor: its lookahead adds delay. */
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC({ latencyHint: "interactive" });
+      const master = ctx.createGain();
+      // tanh soft clip, adds no delay. A WaveShaper only shapes inputs in -1..1,
+      // so the master scales by 1/HEADROOM and the curve scales back up: quiet
+      // notes pass through unchanged (tanh(x) ~ x) and big chords round off
+      // smoothly instead of hard-clipping.
+      const HEADROOM = 4;
+      master.gain.value = 1 / HEADROOM;
+      const clip = ctx.createWaveShaper();
+      {
+        const N = 4096, c = new Float32Array(N);
+        for (let i = 0; i < N; i++) c[i] = Math.tanh(((i / (N - 1)) * 2 - 1) * HEADROOM);
+        clip.curve = c;
+      }
+      master.connect(clip).connect(ctx.destination);
+
+      // Browsers start audio suspended until a touch. Resume and play one silent
+      // sample on the first touch anywhere, so the first note is not delayed.
+      let unlocked = false;
+      function unlock() {
+        if (ctx.state !== "running") ctx.resume();
+        if (unlocked) return;
+        unlocked = true;
+        const b = ctx.createBufferSource();
+        b.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+        b.connect(ctx.destination);
+        b.start();
+      }
+      document.addEventListener("pointerdown", unlock, true);
+
+      /* Piano samples: Salamander Grand Piano by Alexander Holm, CC BY 3.0
+         (samples/CREDITS.txt). One recording every 3 semitones, A0 .. C8; other
+         notes play the nearest one, pitched at most one semitone up or down. */
+      const SAMPLE_NAMES = ["C", "Ds", "Fs", "A"]; // semitones 0, 3, 6, 9
+      const SAMPLE_MIDI = [];
+      for (let m = 21; m <= 108; m += 3) SAMPLE_MIDI.push(m); // A0 (21) .. C8 (108)
+      const sampleFile = (m) => "samples/" + SAMPLE_NAMES[(m % 12) / 3] + (Math.floor(m / 12) - 1) + ".mp3";
+      const samples = new Map(); // midi -> { buf, offset }
+      let samplesReady = false;
+
+      async function loadSamples() {
+        await Promise.all(
+          SAMPLE_MIDI.map(async (m) => {
+            const res = await fetch(sampleFile(m));
+            if (!res.ok) throw new Error(sampleFile(m) + ": " + res.status);
+            const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+            // skip the MP3's few ms of leading silence so notes start on the hammer
+            const d = buf.getChannelData(0);
+            let i = 0;
+            while (i < d.length && Math.abs(d[i]) < 0.003) i++;
+            samples.set(m, { buf, offset: Math.max(0, i - 32) / buf.sampleRate });
+          }),
+        );
+        samplesReady = true;
+      }
+
+      function osc(f, type, dest, t) {
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.value = f;
+        o.connect(dest);
+        o.start(t);
+        return o;
+      }
+
+      // Each instrument returns a voice: { out: GainNode, srcs: [nodes to stop], rel: seconds }
+      const INSTRUMENTS = {
+        piano(midi, t) {
+          const out = ctx.createGain();
+          let best = SAMPLE_MIDI[0];
+          for (const m of SAMPLE_MIDI) if (Math.abs(m - midi) < Math.abs(best - midi)) best = m;
+          const s = samples.get(best);
+          if (!s) return { out, srcs: [], rel: 0.05 }; // still loading
+          const src = ctx.createBufferSource();
+          src.buffer = s.buf;
+          src.playbackRate.value = Math.pow(2, (midi - best) / 12);
+          out.gain.value = 2;
+          src.connect(out);
+          src.start(t, s.offset);
+          return { out, srcs: [src], rel: 0.07 };
+        },
+
+        // FM electric piano: a sine carrier, a sine modulator whose depth dies
+        // away fast (the bell-like "tine" attack), and a slow overall decay.
+        epiano(midi, t) {
+          const f = freq(midi);
+          const out = ctx.createGain();
+          const decay = Math.max(0.6, Math.min(3, 1.8 * Math.pow(261.6 / f, 0.5)));
+          out.gain.setValueAtTime(0, t);
+          out.gain.linearRampToValueAtTime(0.5, t + 0.004);
+          out.gain.setTargetAtTime(0, t + 0.004, decay);
+          const car = osc(f, "sine", out, t);
+          const modGain = ctx.createGain();
+          modGain.gain.setValueAtTime(f * 2.2, t);
+          modGain.gain.setTargetAtTime(f * 0.25, t, 0.12);
+          modGain.connect(car.frequency);
+          const mod = osc(f, "sine", modGain, t);
+          // a quieter 14x "tine" partial for the metallic click
+          const tg = ctx.createGain();
+          tg.gain.setValueAtTime(f < 2000 ? 0.06 : 0, t);
+          tg.gain.setTargetAtTime(0, t, 0.03);
+          tg.connect(out);
+          const tine = osc(Math.min(f * 14, 16000), "sine", tg, t);
+          return { out, srcs: [car, mod, tine], rel: 0.08 };
+        },
+
+        pure(midi, t) {
+          const out = ctx.createGain();
+          out.gain.setValueAtTime(0, t);
+          out.gain.linearRampToValueAtTime(0.5, t + 0.01);
+          return { out, srcs: [osc(freq(midi), "sine", out, t)], rel: 0.05 };
+        },
+
+        organ(midi, t) {
+          const f = freq(midi);
+          const out = ctx.createGain();
+          out.gain.setValueAtTime(0, t);
+          out.gain.linearRampToValueAtTime(0.3, t + 0.012);
+          const srcs = [];
+          [[1, 1], [2, 0.6], [3, 0.35], [4, 0.25], [6, 0.12], [8, 0.08]].forEach(([h, a]) => {
+            if (f * h > 10000) return;
+            const g = ctx.createGain();
+            g.gain.value = a;
+            g.connect(out);
+            srcs.push(osc(f * h, "sine", g, t));
+          });
+          return { out, srcs, rel: 0.03 };
+        },
+      };
+
+      function noteOn(midi) {
+        unlock();
+        const t = ctx.currentTime;
+        const v = (INSTRUMENTS[S.inst] || INSTRUMENTS.piano)(midi, t);
+        v.out.connect(master);
+        return v;
+      }
+      // Release: fade like a damper coming down, then stop and disconnect.
+      function noteOff(v) {
+        if (!v) return;
+        const t = ctx.currentTime;
+        v.out.gain.cancelScheduledValues(t);
+        v.out.gain.setValueAtTime(v.out.gain.value, t);
+        v.out.gain.setTargetAtTime(0, t, v.rel);
+        v.srcs.forEach((s) => { try { s.stop(t + v.rel * 8); } catch (e) {} });
+        setTimeout(() => v.out.disconnect(), (v.rel * 8 + 0.2) * 1000);
+      }
+
+      /* ---------- touch ----------
+         Every finger (pointerId) holds at most one key. Sliding a finger onto
+         another key releases the old one and plays the new one. Keys are found
+         with elementFromPoint, which already accounts for the 90° rotation. */
+      const held = new Map(); // pointerId -> { el, voice }
+
+      function keyAt(x, y) {
+        const el = document.elementFromPoint(x, y);
+        return el && el.classList && el.classList.contains("key") ? el : null;
+      }
+      function press(id, el) {
+        const cur = held.get(id);
+        if (cur && cur.el === el) return;
+        if (cur) lift(id);
+        if (!el) return;
+        el.classList.add("down");
+        held.set(id, { el, voice: noteOn(+el.dataset.midi) });
+      }
+      function lift(id) {
+        const cur = held.get(id);
+        if (!cur) return;
+        held.delete(id);
+        noteOff(cur.voice);
+        // only un-highlight if no other finger is on the same key
+        if (![...held.values()].some((h) => h.el === cur.el)) cur.el.classList.remove("down");
+      }
+      function releaseAll() {
+        [...held.keys()].forEach(lift);
+      }
+
+      keysEl.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (hint) hint.style.opacity = "0";
+        wake();
+        // keep receiving moves for this finger even if it leaves the keyboard
+        try { keysEl.setPointerCapture(e.pointerId); } catch (err) {}
+        press(e.pointerId, keyAt(e.clientX, e.clientY));
+      });
+      keysEl.addEventListener("pointermove", (e) => {
+        if (!held.has(e.pointerId) && e.buttons === 0) return;
+        if (!held.has(e.pointerId) && e.pointerType === "mouse") return;
+        press(e.pointerId, keyAt(e.clientX, e.clientY));
+      });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) =>
+        keysEl.addEventListener(ev, (e) => lift(e.pointerId)),
+      );
+      keysEl.addEventListener("contextmenu", (e) => e.preventDefault());
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) releaseAll();
+        else wake();
+      });
+      window.addEventListener("blur", releaseAll);
+
+      /* ---------- full screen + orientation lock ---------- */
+      const fsBtn = document.getElementById("fs");
+      const canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+      if (!canFs) fsBtn.style.display = "none";
+      fsBtn.onclick = async () => {
+        try {
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+            return;
+          }
+          const el = document.documentElement;
+          await (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: "hide" });
+          if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
+        } catch (e) {
+          /* lock not supported: the portrait rotation in layout() still applies */
+        }
+      };
+      document.addEventListener("fullscreenchange", () => {
+        fsBtn.classList.toggle("on", !!document.fullscreenElement);
+        setTimeout(layout, 50);
+      });
+
+      /* ---------- keep the screen on while playing ---------- */
+      let wakeLock = null;
+      async function wake() {
+        try {
+          if ("wakeLock" in navigator && !wakeLock && !document.hidden) {
+            wakeLock = await navigator.wakeLock.request("screen");
+            wakeLock.addEventListener("release", () => { wakeLock = null; });
+          }
+        } catch (e) {}
+      }
+
+      render();
+
+      loadSamples()
+        .then(() => { if (hint.style.opacity !== "0") hint.textContent = "Tap a key to start"; })
+        .catch(() => { hint.textContent = "Piano sounds didn't load. Check your connection and reload."; hint.style.opacity = "1"; });
+
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+      }
+    </script>
+  </body>
+</html>
