@@ -1,0 +1,2 @@
+const e=t=>t.normalize("NFD").replace(new RegExp("\\p{M}","gu"),"").toLowerCase();function i(t,s){const{groups:a=[],ingredients:o=[]}=t.body,r=e([t.title,t.description,t.course,...t.tags||[],...[...a.flatMap(n=>n.ingredients),...o].map(n=>n.item)].join(`
+`));return e(s).split(/\s+/).every(n=>r.includes(n))}function c(t){return e(t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}export{i as m,c as s};
