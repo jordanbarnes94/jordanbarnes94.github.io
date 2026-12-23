@@ -1,0 +1,1 @@
+import{_ as s,c as o,o as r,a2 as n}from"./C_ZVbs69.js";const t={};function a(e,c){return r(),o("ul",null,[n(e.$slots,"default")])}const _=Object.assign(s(t,[["render",a]]),{__name:"ProseUl"});export{_ as default};
