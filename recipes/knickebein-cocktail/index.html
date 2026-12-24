@@ -1,0 +1,97 @@
+<!DOCTYPE html><html  lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style id="nuxt-ui-colors">@layer base {
+  :root {
+  --ui-color-primary-50: var(--color-green-50, oklch(98.2% 0.018 155.826));
+  --ui-color-primary-100: var(--color-green-100, oklch(96.2% 0.044 156.743));
+  --ui-color-primary-200: var(--color-green-200, oklch(92.5% 0.084 155.995));
+  --ui-color-primary-300: var(--color-green-300, oklch(87.1% 0.15 154.449));
+  --ui-color-primary-400: var(--color-green-400, oklch(79.2% 0.209 151.711));
+  --ui-color-primary-500: var(--color-green-500, oklch(72.3% 0.219 149.579));
+  --ui-color-primary-600: var(--color-green-600, oklch(62.7% 0.194 149.214));
+  --ui-color-primary-700: var(--color-green-700, oklch(52.7% 0.154 150.069));
+  --ui-color-primary-800: var(--color-green-800, oklch(44.8% 0.119 151.328));
+  --ui-color-primary-900: var(--color-green-900, oklch(39.3% 0.095 152.535));
+  --ui-color-primary-950: var(--color-green-950, oklch(26.6% 0.065 152.934));
+  --ui-color-secondary-50: var(--color-blue-50, oklch(97% 0.014 254.604));
+  --ui-color-secondary-100: var(--color-blue-100, oklch(93.2% 0.032 255.585));
+  --ui-color-secondary-200: var(--color-blue-200, oklch(88.2% 0.059 254.128));
+  --ui-color-secondary-300: var(--color-blue-300, oklch(80.9% 0.105 251.813));
+  --ui-color-secondary-400: var(--color-blue-400, oklch(70.7% 0.165 254.624));
+  --ui-color-secondary-500: var(--color-blue-500, oklch(62.3% 0.214 259.815));
+  --ui-color-secondary-600: var(--color-blue-600, oklch(54.6% 0.245 262.881));
+  --ui-color-secondary-700: var(--color-blue-700, oklch(48.8% 0.243 264.376));
+  --ui-color-secondary-800: var(--color-blue-800, oklch(42.4% 0.199 265.638));
+  --ui-color-secondary-900: var(--color-blue-900, oklch(37.9% 0.146 265.522));
+  --ui-color-secondary-950: var(--color-blue-950, oklch(28.2% 0.091 267.935));
+  --ui-color-success-50: var(--color-green-50, oklch(98.2% 0.018 155.826));
+  --ui-color-success-100: var(--color-green-100, oklch(96.2% 0.044 156.743));
+  --ui-color-success-200: var(--color-green-200, oklch(92.5% 0.084 155.995));
+  --ui-color-success-300: var(--color-green-300, oklch(87.1% 0.15 154.449));
+  --ui-color-success-400: var(--color-green-400, oklch(79.2% 0.209 151.711));
+  --ui-color-success-500: var(--color-green-500, oklch(72.3% 0.219 149.579));
+  --ui-color-success-600: var(--color-green-600, oklch(62.7% 0.194 149.214));
+  --ui-color-success-700: var(--color-green-700, oklch(52.7% 0.154 150.069));
+  --ui-color-success-800: var(--color-green-800, oklch(44.8% 0.119 151.328));
+  --ui-color-success-900: var(--color-green-900, oklch(39.3% 0.095 152.535));
+  --ui-color-success-950: var(--color-green-950, oklch(26.6% 0.065 152.934));
+  --ui-color-info-50: var(--color-blue-50, oklch(97% 0.014 254.604));
+  --ui-color-info-100: var(--color-blue-100, oklch(93.2% 0.032 255.585));
+  --ui-color-info-200: var(--color-blue-200, oklch(88.2% 0.059 254.128));
+  --ui-color-info-300: var(--color-blue-300, oklch(80.9% 0.105 251.813));
+  --ui-color-info-400: var(--color-blue-400, oklch(70.7% 0.165 254.624));
+  --ui-color-info-500: var(--color-blue-500, oklch(62.3% 0.214 259.815));
+  --ui-color-info-600: var(--color-blue-600, oklch(54.6% 0.245 262.881));
+  --ui-color-info-700: var(--color-blue-700, oklch(48.8% 0.243 264.376));
+  --ui-color-info-800: var(--color-blue-800, oklch(42.4% 0.199 265.638));
+  --ui-color-info-900: var(--color-blue-900, oklch(37.9% 0.146 265.522));
+  --ui-color-info-950: var(--color-blue-950, oklch(28.2% 0.091 267.935));
+  --ui-color-warning-50: var(--color-yellow-50, oklch(98.7% 0.026 102.212));
+  --ui-color-warning-100: var(--color-yellow-100, oklch(97.3% 0.071 103.193));
+  --ui-color-warning-200: var(--color-yellow-200, oklch(94.5% 0.129 101.54));
+  --ui-color-warning-300: var(--color-yellow-300, oklch(90.5% 0.182 98.111));
+  --ui-color-warning-400: var(--color-yellow-400, oklch(85.2% 0.199 91.936));
+  --ui-color-warning-500: var(--color-yellow-500, oklch(79.5% 0.184 86.047));
+  --ui-color-warning-600: var(--color-yellow-600, oklch(68.1% 0.162 75.834));
+  --ui-color-warning-700: var(--color-yellow-700, oklch(55.4% 0.135 66.442));
+  --ui-color-warning-800: var(--color-yellow-800, oklch(47.6% 0.114 61.907));
+  --ui-color-warning-900: var(--color-yellow-900, oklch(42.1% 0.095 57.708));
+  --ui-color-warning-950: var(--color-yellow-950, oklch(28.6% 0.066 53.813));
+  --ui-color-error-50: var(--color-red-50, oklch(97.1% 0.013 17.38));
+  --ui-color-error-100: var(--color-red-100, oklch(93.6% 0.032 17.717));
+  --ui-color-error-200: var(--color-red-200, oklch(88.5% 0.062 18.334));
+  --ui-color-error-300: var(--color-red-300, oklch(80.8% 0.114 19.571));
+  --ui-color-error-400: var(--color-red-400, oklch(70.4% 0.191 22.216));
+  --ui-color-error-500: var(--color-red-500, oklch(63.7% 0.237 25.331));
+  --ui-color-error-600: var(--color-red-600, oklch(57.7% 0.245 27.325));
+  --ui-color-error-700: var(--color-red-700, oklch(50.5% 0.213 27.518));
+  --ui-color-error-800: var(--color-red-800, oklch(44.4% 0.177 26.899));
+  --ui-color-error-900: var(--color-red-900, oklch(39.6% 0.141 25.723));
+  --ui-color-error-950: var(--color-red-950, oklch(25.8% 0.092 26.042));
+  --ui-color-neutral-50: var(--color-slate-50, oklch(98.4% 0.003 247.858));
+  --ui-color-neutral-100: var(--color-slate-100, oklch(96.8% 0.007 247.896));
+  --ui-color-neutral-200: var(--color-slate-200, oklch(92.9% 0.013 255.508));
+  --ui-color-neutral-300: var(--color-slate-300, oklch(86.9% 0.022 252.894));
+  --ui-color-neutral-400: var(--color-slate-400, oklch(70.4% 0.04 256.788));
+  --ui-color-neutral-500: var(--color-slate-500, oklch(55.4% 0.046 257.417));
+  --ui-color-neutral-600: var(--color-slate-600, oklch(44.6% 0.043 257.281));
+  --ui-color-neutral-700: var(--color-slate-700, oklch(37.2% 0.044 257.287));
+  --ui-color-neutral-800: var(--color-slate-800, oklch(27.9% 0.041 260.031));
+  --ui-color-neutral-900: var(--color-slate-900, oklch(20.8% 0.042 265.755));
+  --ui-color-neutral-950: var(--color-slate-950, oklch(12.9% 0.042 264.695));
+  }
+  :root, .light {
+  --ui-primary: var(--ui-color-primary-500);
+  --ui-secondary: var(--ui-color-secondary-500);
+  --ui-success: var(--ui-color-success-500);
+  --ui-info: var(--ui-color-info-500);
+  --ui-warning: var(--ui-color-warning-500);
+  --ui-error: var(--ui-color-error-500);
+  }
+  .dark {
+  --ui-primary: var(--ui-color-primary-400);
+  --ui-secondary: var(--ui-color-secondary-400);
+  --ui-success: var(--ui-color-success-400);
+  --ui-info: var(--ui-color-info-400);
+  --ui-warning: var(--ui-color-warning-400);
+  --ui-error: var(--ui-color-error-400);
+  }
+}</style><title>Knickebein Cocktail - Jordan Barnes</title><style>body{color:#e2e8f0;font-family:Inter,system-ui,-apple-system,sans-serif;margin:0}body,html{background-color:#0f172a}main:focus{outline:none}</style><style>.bare-bar[data-v-365d9988]{align-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:#0f172ad9;border-bottom:1px solid #1e293b;display:flex;height:3rem;left:0;padding:0 1rem;position:fixed;right:0;top:0;z-index:50}.back-link[data-v-365d9988]{align-items:center;border-radius:.375rem;color:#9ca3af;display:inline-flex;font-size:.875rem;gap:.4em;padding:.4rem .6rem;text-decoration:none;transition:color .15s,background .15s}.back-link[data-v-365d9988]:hover{background:#ffffff0f;color:#fff}.back-arrow[data-v-365d9988]{font-size:1.1em;line-height:1}</style><style>.coffee[data-v-e57c91fb]{align-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:#0f172ae6;border:1px solid #334155;border-radius:999px;bottom:1rem;box-shadow:0 6px 20px #00000059;color:#cbd5e1;display:inline-flex;font-size:.8125rem;font-weight:500;gap:.45rem;opacity:.85;padding:.45rem .85rem .45rem .6rem;position:fixed;right:1rem;text-decoration:none;transition:opacity .15s,color .15s,border-color .15s,transform .15s;z-index:40}.coffee[data-v-e57c91fb]:focus-visible,.coffee[data-v-e57c91fb]:hover{border-color:#60a5fa;color:#fff;opacity:1;transform:translateY(-1px)}.coffee[data-v-e57c91fb]:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}.cup[data-v-e57c91fb]{font-size:1.05rem;line-height:1}@media (max-width:640px){.coffee[data-v-e57c91fb]{padding:.55rem}.label[data-v-e57c91fb]{display:none}}@media print{.coffee[data-v-e57c91fb]{display:none}}</style><link rel="stylesheet" href="/_nuxt/entry.CDhmyQ0N.css" crossorigin><link rel="preload" as="fetch" crossorigin="anonymous" href="/recipes/knickebein-cocktail/_payload.json?c78e7712-0df7-4510-9588-80bb8405d394"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/Bz20LS5y.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/DUunqkk6.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/CyH3Cwet.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/BjFrnLTK.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/DFT0oDbA.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/Bvb_Wtob.js"><link rel="modulepreload" as="script" crossorigin href="/_nuxt/BGyt-wOd.js"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="/_nuxt/builds/meta/c78e7712-0df7-4510-9588-80bb8405d394.json"><link rel="prefetch" as="style" crossorigin href="/_nuxt/default.Xg4wST1i.css"><link rel="prefetch" as="script" crossorigin href="/_nuxt/CSH6aYdd.js"><link rel="prefetch" as="script" crossorigin href="/_nuxt/BjZYyfqC.js"><link rel="prefetch" as="script" crossorigin href="/_nuxt/KKxBrtgn.js"><meta name="author" content="Jordan Barnes"><meta name="generator" content><meta property="og:site_name" content="Jordan Barnes"><meta property="og:type" content="website"><meta name="description" content="Cognac, orange curaçao and maraschino shaken with a whole egg, finished with nutmeg and orange zest"><meta property="og:title" content="Knickebein Cocktail - Jordan Barnes"><meta property="og:description" content="Cognac, orange curaçao and maraschino shaken with a whole egg, finished with nutmeg and orange zest"><meta property="og:url" content="https://jordanbarnes.uk/recipes/knickebein-cocktail/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Knickebein Cocktail - Jordan Barnes"><meta name="twitter:description" content="Cognac, orange curaçao and maraschino shaken with a whole egg, finished with nutmeg and orange zest"><link rel="canonical" href="https://jordanbarnes.uk/recipes/knickebein-cocktail/"><script type="module" src="/_nuxt/Bz20LS5y.js" crossorigin></script></head><body><div id="__nuxt" class="isolate"><!--[--><!--[--><!--[--><!--[--><!--[--><div class="min-h-screen"><div data-v-365d9988><div class="bare-bar" data-v-365d9988><a href="/recipes/" class="back-link" data-v-365d9988><span class="back-arrow" aria-hidden="true" data-v-365d9988>←</span>All recipes</a></div><main id="main-content" tabindex="-1" data-v-365d9988><!--[--><div class="pt-12"><span style="display:none;"></span><div class="recipe-page"><article><header class="recipe-header"><h1 class="recipe-title">Knickebein Cocktail</h1><p class="recipe-lede">Cognac, orange curaçao and maraschino shaken with a whole egg, finished with nutmeg and orange zest</p><!----><blockquote class="recipe-quote"><p>An unusual name for a rich cocktail that will take the place of dessert.</p><footer>Cocktails and Bar Tales</footer></blockquote><dl class="recipe-facts"><div class="recipe-fact"><dt class="recipe-label">Servings</dt><dd>1 cocktail</dd></div><div class="recipe-fact"><dt class="recipe-label">Difficulty</dt><dd>Easy</dd></div><div class="recipe-fact"><dt class="recipe-label">Prep time</dt><dd>5 minutes</dd></div><div class="recipe-fact"><dt class="recipe-label">Cook time</dt><dd>None</dd></div><div class="recipe-fact recipe-fact--wide"><dt class="recipe-label">Equipment</dt><dd><ul class="recipe-inline"><!--[--><li>cocktail shaker</li><li>ice</li><li>frosted London dock glass</li><li>fine grater</li><!--]--></ul></dd></div></dl></header><div class="recipe-columns"><section class="recipe-rail"><h2 class="recipe-h2">Ingredients</h2><!----><div class="recipe-ingredients"><!--[--><div class="recipe-group"><!----><ul class="recipe-ingredient-list" role="list"><!--[--><li class="recipe-ingredient"><span class="recipe-amount">15ml</span><span><!--[-->orange curaçao<!--]--><!----></span></li><li class="recipe-ingredient"><span class="recipe-amount">15ml</span><span><!--[-->maraschino liqueur<!--]--><!----></span></li><li class="recipe-ingredient"><span class="recipe-amount">15ml</span><span><!--[-->VS Cognac<!--]--><!----></span></li><li class="recipe-ingredient"><span class="recipe-amount">20ml</span><span><!--[-->whole egg<!--]--><span class="recipe-ingredient-note">beaten<!----></span></span></li><li class="recipe-ingredient"><span class="recipe-amount">for garnish</span><span><!--[-->freshly grated nutmeg<!--]--><!----></span></li><li class="recipe-ingredient"><span class="recipe-amount">for garnish</span><span><!--[-->freshly grated orange zest<!--]--><!----></span></li><!--]--></ul></div><!--]--></div></section><div class="recipe-main"><section class="recipe-section"><h2 class="recipe-h2">Method</h2><ol class="recipe-method" role="list"><!--[--><li><span>Add all ingredients to a cocktail shaker with ice and shake very well to completely emulsify the egg.</span></li><li><span>Serve in a frosted London dock glass and dust with nutmeg and orange zest.</span></li><!--]--></ol></section><!--[--><!--]--><section class="recipe-section"><h2 class="recipe-h2">Notes</h2><ul class="recipe-notes"><!--[--><li><!--[-->Source: Cocktails and Bar Tales, p.131.<!--]--></li><li><!--[-->The original Knickebein was layered, not shaken. Leo&#39;s Knickebein, from Leo Engel&#39;s American and Other Drinks (1878), layers equal parts orange curaçao, crème de noyau and maraschino in a small glass. The egg yolk is added carefully on top, with a cap of beaten egg white and a few drops of Angostura bitters.<!--]--></li><li><!--[-->Year: Leo&#39;s Knickebein is dated 1878. Some sources cite the drink as early as 1854, but that date is unconfirmed. These dates come from secondary sources.<!--]--></li><!--]--></ul></section></div></div></article><!----></div></div><!--]--></main></div><a href="https://www.buymeacoffee.com/jordanbarnes.uk" target="_blank" rel="noopener noreferrer" class="coffee" aria-label="Buy me a coffee (opens in a new tab)" data-v-e57c91fb><span class="cup" aria-hidden="true" data-v-e57c91fb>☕</span><span class="label" data-v-e57c91fb>Buy me a coffee</span></a></div><!--]--><!--]--><!--[--><!--]--><!----><!--]--><!--[--><!--]--><!--]--><!--]--></div><div id="teleports"></div><script type="application/json" data-nuxt-data="nuxt-app" data-ssr="true" id="__NUXT_DATA__" data-src="/recipes/knickebein-cocktail/_payload.json?c78e7712-0df7-4510-9588-80bb8405d394">[{"state":1,"once":4,"_errors":5,"serverRendered":7,"path":8,"prerenderedAt":9},["Reactive",2],{"$stoasts":3},[],["Set"],["ShallowReactive",6],{"/recipes/knickebein-cocktail/":-1,"/recipes/knickebein-cocktail/-related":-1},true,"/recipes/knickebein-cocktail/",1798088995903]</script><script>window.__NUXT__={};window.__NUXT__.config={public:{content:{wsUrl:""},mdc:{components:{prose:true,map:{}},headings:{anchorLinks:{h1:false,h2:true,h3:true,h4:true,h5:false,h6:false}}}},app:{baseURL:"/",buildId:"c78e7712-0df7-4510-9588-80bb8405d394",buildAssetsDir:"/_nuxt/",cdnURL:""}}</script></body></html>
