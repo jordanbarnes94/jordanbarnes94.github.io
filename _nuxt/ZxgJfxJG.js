@@ -1,1 +1,0 @@
-import{_ as o,c as t,o as c,a2 as s}from"./Bz20LS5y.js";const r={};function n(e,a){return c(),t("blockquote",null,[s(e.$slots,"default")])}const _=Object.assign(o(r,[["render",n]]),{__name:"ProseBlockquote"});export{_ as default};
